@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe Hub</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #fce8d5;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+        .container {
+            background: white;
+            max-width: 650px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        h1 {
+            color: #e66b25;
+        }
+        .search {
+            display: flex;
+            gap: 10px;
+        }
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 8px;
+        }
+        button {
+            background: #e66b25;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #result {
+            margin-top: 25px;
+        }
+        .recipe {
+            background: #fff4eb;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 12px;
+        }
+        .recipe img {
+            width: 200px;
+            max-width: 100%;
+            border-radius: 10px;
+        }
+        #message {
+            color: red;
+        }
+        .recipe p {
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1> Recipe Hub 🍽️</h1>
+    <div class="search">
+        <input type="text" id="food"
+        placeholder="Enter food name">
+        <button onclick="searchFood()">
+            Search
+        </button>
+    </div>
+    <p id="message"></p>
+    <div id="result">
+        Search Your Favourite Food
+    </div>
+</div>
+<script>
+async function searchFood() {
+    const food = document.getElementById("food").value.trim();
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+
+    if (food === "") {
+        message.innerText = "Please enter food name";
+        return;
+    }
+    message.innerText = "Loading...";
+    result.innerHTML = "";
+    try {
+        const foodURL =
+        `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(food)}`;
+        const response = await fetch(foodURL);
+        if (!response.ok) {
+            throw new Error("Unable to get food details");
+        }
+        const data = await response.json();
+        if (!data.meals) {
+            throw new Error("Food not found");
+        }
+        let recipeHTML = "";
+        data.meals.forEach(function(meal) {
+            let ingredientsHTML = "";
+            for (let i = 1; i <= 20; i++) {
+                const ingredient = meal["strIngredient" + i];
+                const measure = meal["strMeasure" + i];
+                if (ingredient && ingredient.trim() !== "") {
+                    ingredientsHTML += `
+                        <li>${measure} ${ingredient}</li>
+                    `;
+                }
+            }
+            recipeHTML += `
+
+                <div class="recipe">
+
+                    <h2>${meal.strMeal}</h2>
+                    <img src="${meal.strMealThumb}"
+                    alt="${meal.strMeal}">
+                    <p>Category: ${meal.strCategory}</p>
+                    <p>Area: ${meal.strArea}</p>
+                    <h3>Ingredients</h3>
+                    <ul>
+                        ${ingredientsHTML}
+                    </ul>
+                    <h3>Instructions</h3>
+                    <p>${meal.strInstructions}</p>
+                </div>
+            `;
+        });
+        result.innerHTML = recipeHTML;
+        message.innerText = "";
+    }
+    catch(error) {
+        message.innerText = error.message;
+    }
+}
+</script>
+</body>
+</html>
